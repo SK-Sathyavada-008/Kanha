@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishna</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Changed Cinzel to Great Vibes for simple elegance */
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Quicksand:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(120deg, #e0f7fa 0%, #fff9c4 50%, #e1f5fe 100%);
+            background-size: 200% 200%;
+            min-height: 100vh;
+            overflow: hidden;
+            animation: breeze-bg 20s ease infinite;
+        }
+
+        @keyframes breeze-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Updated Title Font Class */
+        .title-font {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .handwritten {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Bubble Animation */
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2));
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes float-bubble {
+            0% {
+                transform: translate(0, 100vh) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(20vw, -20vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            font-weight: 600;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center relative w-full h-full">
+    <a href="../index.html" class="back-btn">Back to Kanha</a>
+
+    <audio id="krishnaAudio" loop>
+            <source src="../audio/EnchantingFlute.mp3" type="audio/mp3">
+        </audio>
+        <button id="playBtn" class="krishna-btn">
+            ▶ Listen… He’s Here 🪈
+        </button>
+        <br>
+    <!-- Bubble Container -->
+    <div id="bubble-container" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="z-10 flex flex-col items-center justify-center w-full max-w-lg p-6 space-y-12">
+
+        <!-- Title Section -->
+        <div class="flex items-center justify-center space-x-6 floating-element">
+            <!-- The Name: Great Vibes Font -->
+            <h1 class="text-7xl md:text-9xl text-blue-900/80 title-font tracking-wide drop-shadow-sm pb-2">
+                Krishna
+            </h1>
+            <!-- Image removed as requested -->
+        </div>
+
+        <!-- Message Display Area -->
+        <div id="message-container" class="hidden w-full min-h-[160px] flex items-center justify-center p-6 rounded-2xl glass-panel transition-all">
+            <p id="message-text" class="handwritten text-2xl md:text-3xl text-center leading-relaxed text-slate-700"></p>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col md:flex-row gap-6 w-full justify-center items-center mt-8">
+            
+            <button onclick="showKrishnaMessage()" class="w-full md:w-auto px-8 py-4 rounded-full glass-panel hover:bg-white/60 transition-all duration-300 group">
+                <span class="flex items-center justify-center gap-3 text-blue-900 font-semibold tracking-wide">
+                    <i data-lucide="music" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                    From Your Krishna
+                </span>
+            </button>
+
+            <button onclick="showDearKrishna()" class="w-full md:w-auto px-8 py-4 rounded-full glass-panel hover:bg-white/60 transition-all duration-300 group">
+                <span class="flex items-center justify-center gap-3 text-amber-900 font-semibold tracking-wide">
+                    <i data-lucide="heart" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                    Dear Krishna
+                </span>
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Bubble Logic ---
+        function createBubbles() {
+            const container = document.getElementById('bubble-container');
+            const bubbleCount = 15; // Number of bubbles
+
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                // Random Size
+                const size = Math.random() * 30 + 10; // 10px to 40px
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                
+                // Random Start Position (Horizontal)
+                bubble.style.left = `${Math.random() * 100}%`;
+                
+                // Random Animation Duration & Delay
+                const duration = Math.random() * 15 + 10; // 10s to 25s
+                const delay = Math.random() * 20; // 0s to 20s
+                
+                bubble.style.animation = `float-bubble ${duration}s linear infinite`;
+                bubble.style.animationDelay = `-${delay}s`; // Negative delay to start mid-animation
+                
+                container.appendChild(bubble);
+            }
+        }
+
+        // Initialize Bubbles
+        createBubbles();
+
+        const krishnaMessages = [
+            "My dear one, do not worry about the distance. I reside not in the clouds, but in the secret chamber of your own heart.",
+            "Just as the river flows inevitably to the ocean, your soul is flowing to Me. Trust the current, my beloved Gopi.",
+            "You are more precious to Me than the Kaustubha gem upon My chest. Your love binds Me more than any universe could.",
+            "When the world feels heavy, close your eyes and call My name. I am already there, holding your hand.",
+            "I do not look at your flaws or your mistakes; I only see the love with which you offer Me a simple leaf or a drop of water.",
+            "Why do you fear? Am I not your protector? Am I not the charioteer of your life?",
+            "Your tears are pearls to Me. I catch every one of them. Let them wash away your sorrow, for joy is coming.",
+            "In the melody of existence, you are My favorite song. Never think you are forgotten.",
+            "Come to Me with your burdens. I am the lifter of Govardhan; surely I can lift the weight from your heart.",
+            "My eyes are always searching for you in the crowd of souls. You are Mine, eternally."
+        ];
+
+        const dearKrishnaPoems = [
+            "Oh dark-hued thief of butter and hearts,<br>Your smile tears my world apart.<br>I seek no heaven, no golden throne,<br>Just to be Yours, and Yours alone.",
+            "The peacock feather upon Your head,<br>Paints the sky in blue and red.<br>Your flute calls out a secret name,<br>And sets my weary soul aflame.",
+            "You guide my path when shadows fall,<br>You answer before I even call.<br>Oh Krishna, holder of the mountain high,<br>Be the star in my dark sky.",
+            "Your lotus feet, so soft and sweet,<br>Where earth and endless heavens meet.<br>I place my head, I place my care,<br>Upon the dust found resting there.",
+            "Not for wisdom, nor for fame,<br>I only wish to chant Your name.<br>Like a bird that seeks the tree,<br>My restless spirit flies to Thee.",
+            "In every face, I see Your light,<br>My morning sun, my moon at night.<br>Oh Govinda, friend so true,<br>My every breath belongs to You."
+        ];
+
+        function displayContent(text, type) {
+            const container = document.getElementById('message-container');
+            const messageText = document.getElementById('message-text');
+
+            // Hide first to trigger fade in
+            container.classList.add('hidden');
+            container.classList.remove('fade-in-up');
+            
+            // Brief timeout to allow CSS reset
+            setTimeout(() => {
+                messageText.innerHTML = text;
+                
+                // Color styling based on type
+                if(type === 'krishna') {
+                    messageText.className = "handwritten text-2xl md:text-3xl text-center leading-relaxed text-blue-900";
+                } else {
+                    messageText.className = "handwritten text-2xl md:text-3xl text-center leading-relaxed text-amber-800";
+                }
+
+                container.classList.remove('hidden');
+                container.classList.add('fade-in-up');
+            }, 50);
+        }
+
+        function showKrishnaMessage() {
+            const randomMsg = krishnaMessages[Math.floor(Math.random() * krishnaMessages.length)];
+            displayContent(randomMsg, 'krishna');
+        }
+
+        function showDearKrishna() {
+            const randomPoem = dearKrishnaPoems[Math.floor(Math.random() * dearKrishnaPoems.length)];
+            displayContent(randomPoem, 'devotee');
+        }
+    </script>
+    <script src="../js/audio.js"></script>
+</body>
+</html>
